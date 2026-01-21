@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.33">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Raymond Balise">
+<meta name="dcterms.date" content="2026-01-15">
+
+<title>Creating Copy-Paste Friendly Table Summaries in R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script>$(document).ready(function(){
+    if (typeof $('[data-toggle="tooltip"]').tooltip === 'function') {
+        $('[data-toggle="tooltip"]').tooltip();
+    }
+    if ($('[data-toggle="popover"]').popover === 'function') {
+        $('[data-toggle="popover"]').popover();
+    }
+});
+</script>
+<style type="text/css">
+.lightable-minimal {
+border-collapse: separate;
+border-spacing: 16px 1px;
+width: 100%;
+margin-bottom: 10px;
+}
+.lightable-minimal td {
+margin-left: 5px;
+margin-right: 5px;
+}
+.lightable-minimal th {
+margin-left: 5px;
+margin-right: 5px;
+}
+.lightable-minimal thead tr:last-child th {
+border-bottom: 2px solid #00000050;
+empty-cells: hide;
+}
+.lightable-minimal tbody tr:first-child td {
+padding-top: 0.5em;
+}
+.lightable-minimal.lightable-hover tbody tr:hover {
+background-color: #f5f5f5;
+}
+.lightable-minimal.lightable-striped tbody tr:nth-child(even) {
+background-color: #f5f5f5;
+}
+.lightable-classic {
+border-top: 0.16em solid #111111;
+border-bottom: 0.16em solid #111111;
+width: 100%;
+margin-bottom: 10px;
+margin: 10px 5px;
+}
+.lightable-classic tfoot tr td {
+border: 0;
+}
+.lightable-classic tfoot tr:first-child td {
+border-top: 0.14em solid #111111;
+}
+.lightable-classic caption {
+color: #222222;
+}
+.lightable-classic td {
+padding-left: 5px;
+padding-right: 5px;
+color: #222222;
+}
+.lightable-classic th {
+padding-left: 5px;
+padding-right: 5px;
+font-weight: normal;
+color: #222222;
+}
+.lightable-classic thead tr:last-child th {
+border-bottom: 0.10em solid #111111;
+}
+.lightable-classic.lightable-hover tbody tr:hover {
+background-color: #F9EEC1;
+}
+.lightable-classic.lightable-striped tbody tr:nth-child(even) {
+background-color: #f5f5f5;
+}
+.lightable-classic-2 {
+border-top: 3px double #111111;
+border-bottom: 3px double #111111;
+width: 100%;
+margin-bottom: 10px;
+}
+.lightable-classic-2 tfoot tr td {
+border: 0;
+}
+.lightable-classic-2 tfoot tr:first-child td {
+border-top: 3px double #111111;
+}
+.lightable-classic-2 caption {
+color: #222222;
+}
+.lightable-classic-2 td {
+padding-left: 5px;
+padding-right: 5px;
+color: #222222;
+}
+.lightable-classic-2 th {
+padding-left: 5px;
+padding-right: 5px;
+font-weight: normal;
+color: #222222;
+}
+.lightable-classic-2 tbody tr:last-child td {
+border-bottom: 3px double #111111;
+}
+.lightable-classic-2 thead tr:last-child th {
+border-bottom: 1px solid #111111;
+}
+.lightable-classic-2.lightable-hover tbody tr:hover {
+background-color: #F9EEC1;
+}
+.lightable-classic-2.lightable-striped tbody tr:nth-child(even) {
+background-color: #f5f5f5;
+}
+.lightable-material {
+min-width: 100%;
+white-space: nowrap;
+table-layout: fixed;
+font-family: Roboto, sans-serif;
+border: 1px solid #EEE;
+border-collapse: collapse;
+margin-bottom: 10px;
+}
+.lightable-material tfoot tr td {
+border: 0;
+}
+.lightable-material tfoot tr:first-child td {
+border-top: 1px solid #EEE;
+}
+.lightable-material th {
+height: 56px;
+padding-left: 16px;
+padding-right: 16px;
+}
+.lightable-material td {
+height: 52px;
+padding-left: 16px;
+padding-right: 16px;
+border-top: 1px solid #eeeeee;
+}
+.lightable-material.lightable-hover tbody tr:hover {
+background-color: #f5f5f5;
+}
+.lightable-material.lightable-striped tbody tr:nth-child(even) {
+background-color: #f5f5f5;
+}
+.lightable-material.lightable-striped tbody td {
+border: 0;
+}
+.lightable-material.lightable-striped thead tr:last-child th {
+border-bottom: 1px solid #ddd;
+}
+.lightable-material-dark {
+min-width: 100%;
+white-space: nowrap;
+table-layout: fixed;
+font-family: Roboto, sans-serif;
+border: 1px solid #FFFFFF12;
+border-collapse: collapse;
+margin-bottom: 10px;
+background-color: #363640;
+}
+.lightable-material-dark tfoot tr td {
+border: 0;
+}
+.lightable-material-dark tfoot tr:first-child td {
+border-top: 1px solid #FFFFFF12;
+}
+.lightable-material-dark th {
+height: 56px;
+padding-left: 16px;
+padding-right: 16px;
+color: #FFFFFF60;
+}
+.lightable-material-dark td {
+height: 52px;
+padding-left: 16px;
+padding-right: 16px;
+color: #FFFFFF;
+border-top: 1px solid #FFFFFF12;
+}
+.lightable-material-dark.lightable-hover tbody tr:hover {
+background-color: #FFFFFF12;
+}
+.lightable-material-dark.lightable-striped tbody tr:nth-child(even) {
+background-color: #FFFFFF12;
+}
+.lightable-material-dark.lightable-striped tbody td {
+border: 0;
+}
+.lightable-material-dark.lightable-striped thead tr:last-child th {
+border-bottom: 1px solid #FFFFFF12;
+}
+.lightable-paper {
+width: 100%;
+margin-bottom: 10px;
+color: #444;
+}
+.lightable-paper tfoot tr td {
+border: 0;
+}
+.lightable-paper tfoot tr:first-child td {
+border-top: 1px solid #00000020;
+}
+.lightable-paper thead tr:last-child th {
+color: #666;
+vertical-align: bottom;
+border-bottom: 1px solid #00000020;
+line-height: 1.15em;
+padding: 10px 5px;
+}
+.lightable-paper td {
+vertical-align: middle;
+border-bottom: 1px solid #00000010;
+line-height: 1.15em;
+padding: 7px 5px;
+}
+.lightable-paper.lightable-hover tbody tr:hover {
+background-color: #F9EEC1;
+}
+.lightable-paper.lightable-striped tbody tr:nth-child(even) {
+background-color: #00000008;
+}
+.lightable-paper.lightable-striped tbody td {
+border: 0;
+}
+</style>
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Creating Copy-Paste Friendly Table Summaries in R</h1>
+<p class="author">Raymond Balise</p>
+
+<p class="date">2026-01-15</p>
+</header>
+
+
+<h1 id="the-problem">The Problem</h1>
+<p>To get the most helpful answers to analysis questions from AI tools (like ChatGPT, Claude, Copilot, and Gemini), the tools need to know about your data but uploading datasets is often problematic or even illegal. Other summaries like the <code>skim()</code> function in the <a href="https://docs.ropensci.org/skimr/">skimr</a> package or <code>str()</code> from base R will print potentially sensitive data like character strings or dates. To learn more about de-identification and protected health information (PHI) in the United States, visit the Health and Human Services webpage on De-Identification of PHI at <code>https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html#rationale</code>.</p>
+<h1 id="the-solution">The Solution</h1>
+<p>It would be useful to have a function that prints a description of datasets that <strong>excludes</strong> details that are known to be, or are likely to be, sensitive. For example, dates are protected health information; free-form text is also problematic. While the output from the function needs to be checked to make sure there is no sensitive data, it is useful to have a function that prints variable names, variable types and the values for categorical data.</p>
+<p>To have R print a description of your dataset — for example, for a dataset named <code>test_data</code> — you can first tell R to load the <code>Open.Visualization.Academy</code> package into its thinking memory and then use the <code>show_structure()</code> function like this:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Open.Visualization.Academy)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">show_structure</span>(test_data)</span></code></pre></div>
+<p>or you can tell R to use the function with only one line, like this:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Open.Visualization.Academy<span class="sc">::</span><span class="fu">show_structure</span>(test_data)</span></code></pre></div>
+<p>The result will look like this:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="an">Table:</span><span class="co"> `test_data` looks like this</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>variable         <span class="pp">|</span>type               <span class="pp">|</span>levels                           <span class="pp">|</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|:----------------|:------------------|:--------------------------------|</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>char_col         <span class="pp">|</span>character          <span class="pp">|</span>                                 <span class="pp">|</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>numeric_col      <span class="pp">|</span>numeric            <span class="pp">|</span>range: <span class="co">[</span><span class="ot">1.5-5.9</span><span class="co">]</span>                 <span class="pp">|</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>numeric_col_miss <span class="pp">|</span>numeric            <span class="pp">|</span>range: <span class="co">[</span><span class="ot">1.5-5.9</span><span class="co">]</span>, NA             <span class="pp">|</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>integer_col      <span class="pp">|</span>integer            <span class="pp">|</span>range: <span class="co">[</span><span class="ot">1-5</span><span class="co">]</span>                     <span class="pp">|</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>integer_col_miss <span class="pp">|</span>integer            <span class="pp">|</span>range: <span class="co">[</span><span class="ot">1-5</span><span class="co">]</span>, NA                 <span class="pp">|</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>logical_col      <span class="pp">|</span>logical            <span class="pp">|</span>TRUE, FALSE                      <span class="pp">|</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>logical_col_miss <span class="pp">|</span>logical            <span class="pp">|</span>TRUE, FALSE, NA                  <span class="pp">|</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>factor_col       <span class="pp">|</span>factor             <span class="pp">|</span>high, low, medium                <span class="pp">|</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>factor_col_miss  <span class="pp">|</span>factor             <span class="pp">|</span>high, low, medium, NA            <span class="pp">|</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>ordered_col      <span class="pp">|</span>ordered factor     <span class="pp">|</span>small, medium, large             <span class="pp">|</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>ordered_col_miss <span class="pp">|</span>ordered factor     <span class="pp">|</span>small, medium, large, NA         <span class="pp">|</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>date_col         <span class="pp">|</span>Date               <span class="pp">|</span>                                 <span class="pp">|</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>datetime_col     <span class="pp">|</span>datetime           <span class="pp">|</span>                                 <span class="pp">|</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>time_col         <span class="pp">|</span>time (hrs<span class="sc">:min:</span>sec) <span class="pp">|</span>range: <span class="co">[</span><span class="ot">08:15:22 - 23:59:59</span><span class="co">]</span>     <span class="pp">|</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>time_col_miss    <span class="pp">|</span>time (hrs<span class="sc">:min:</span>sec) <span class="pp">|</span>range: <span class="co">[</span><span class="ot">09:30:00 - 23:59:59</span><span class="co">]</span>, NA <span class="pp">|</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>✔ Copied to the clipboard!</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>Remove any sensitive data before pasting and sharing.</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>Look for: names, dates, locations, phone numbers, IDs, emails, etc.</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>! Review factor levels for sensitive information:</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>factor_col, factor_col_miss, ordered_col, ordered_col_miss</span></code></pre></div>
+<p>If your operating system allows you to copy and paste, the report will be copied automatically onto your clipboard.</p>
+<p>The report is designed to not print sensitive data like names (which are likely character variables) and dates. It will print the names of categorical factor variables along with their levels. The bottom of the report lists categorical factor variables which contain text <em>other</em> than: <code>&quot;yes&quot;, &quot;no&quot;, &quot;checked&quot;, &quot;unchecked&quot;, &quot;TRUE&quot;, &quot;FALSE&quot;, &quot;male&quot;, &quot;female&quot;</code>. Carefully check these variables for potentially sensitive information before pasting the output into any AI tools or sharing with the public.</p>
+<h2 id="extra-option-display_redacted">Extra option: <code>display_redacted</code></h2>
+<p>By default, <code>show_structure()</code> hides/suppresses/redacts character variables, dates, and datetime variables from the levels column. We prefer this format because it makes it quicker to review the output. However, if you don’t like to see blank lines for the redacted data, use the <code>display_redacted = TRUE</code> argument within the <code>show_structure()</code> function. Setting the value to <code>TRUE</code> prints <code>&lt; redacted strings &gt;</code> for variables of type “character”, <code>&lt; redacted dates &gt;</code> for date variables, and <code>&lt; redacted date-times &gt;</code> for datetime variables.</p>
+<p>For example:</p>
+<ul>
+<li><code>display_redacted = TRUE</code>:</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="an">Table:</span><span class="co"> `example_data` looks like this</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>variable       <span class="pp">|</span>type      <span class="pp">|</span>levels                                    <span class="pp">|</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|:--------------|:---------|:-----------------------------------------|</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>mrn            <span class="pp">|</span>numeric   <span class="pp">|</span>range: <span class="co">[</span><span class="ot">123456790-123456796</span><span class="co">]</span>              <span class="pp">|</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>sex            <span class="pp">|</span>factor    <span class="pp">|</span>Female, Male                              <span class="pp">|</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>first_name     <span class="pp">|</span>character <span class="pp">|</span>&lt; redacted strings &gt;                      <span class="pp">|</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>last_name      <span class="pp">|</span>factor    <span class="pp">|</span>Balise, Feaster, Grealis, Luo, Maya, Odom <span class="pp">|</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>city           <span class="pp">|</span>factor    <span class="pp">|</span>Coral Gables, Dallas, Miami, New York     <span class="pp">|</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>package_author <span class="pp">|</span>factor    <span class="pp">|</span>none, other, this                         <span class="pp">|</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>visit_date     <span class="pp">|</span>Date      <span class="pp">|</span>&lt; redacted dates &gt;                        <span class="pp">|</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>✔ Copied to the clipboard!</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>Remove any sensitive data before pasting and sharing.</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>Look for: names, dates, locations, phone numbers, IDs, emails, etc.</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>! Review factor levels for sensitive information:</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>last_name, city, package_author</span></code></pre></div>
+<ul>
+<li><code>display_redacted = FALSE</code> (default):</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="an">Table:</span><span class="co"> `example_data` looks like this</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>variable       <span class="pp">|</span>type      <span class="pp">|</span>levels                                    <span class="pp">|</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|:--------------|:---------|:-----------------------------------------|</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>mrn            <span class="pp">|</span>numeric   <span class="pp">|</span>range: <span class="co">[</span><span class="ot">123456790-123456796</span><span class="co">]</span>              <span class="pp">|</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>sex            <span class="pp">|</span>factor    <span class="pp">|</span>Female, Male                              <span class="pp">|</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>first_name     <span class="pp">|</span>character <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>last_name      <span class="pp">|</span>factor    <span class="pp">|</span>Balise, Feaster, Grealis, Luo, Maya, Odom <span class="pp">|</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>city           <span class="pp">|</span>factor    <span class="pp">|</span>Coral Gables, Dallas, Miami, New York     <span class="pp">|</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>package_author <span class="pp">|</span>factor    <span class="pp">|</span>none, other, this                         <span class="pp">|</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>visit_date     <span class="pp">|</span>Date      <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>✔ Copied to the clipboard!</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>Remove any sensitive data before pasting and sharing.</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>Look for: names, dates, locations, phone numbers, IDs, emails, etc.</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>! Review factor levels for sensitive information:</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>last_name, city, package_author</span></code></pre></div>
+<p>Note that <code>show_structure()</code> is not smart enough to notice that some numeric values, like the medical record number variable named <code>mrn</code>, and factor levels for <code>last_name</code> and <code>city</code> may be sensitive. Carefully check the report and remove <strong><em>all</em></strong> sensitive data before pasting and sharing.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-striped table-hover caption-top" data-quarto-postprocess="true" style="margin-left: auto; margin-right: auto;">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: right; color: red !important;">mrn</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">sex</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">first_name</th>
+<th data-quarto-table-cell-role="th" style="text-align: left; color: red !important;">last_name</th>
+<th data-quarto-table-cell-role="th" style="text-align: left; color: red !important;">city</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">package_author</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">visit_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right; color: red !important;">123456790</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Kyle</td>
+<td style="text-align: left; color: red !important;">Grealis</td>
+<td style="text-align: left; color: red !important;">Dallas</td>
+<td style="text-align: left;">this</td>
+<td style="text-align: left;">2034-01-15</td>
+</tr>
+<tr class="even">
+<td style="text-align: right; color: red !important;">123456791</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Raymond</td>
+<td style="text-align: left; color: red !important;">Balise</td>
+<td style="text-align: left; color: red !important;">Miami</td>
+<td style="text-align: left;">this</td>
+<td style="text-align: left;">2034-02-20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right; color: red !important;">123456792</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: left;">Lori</td>
+<td style="text-align: left; color: red !important;">Balise</td>
+<td style="text-align: left; color: red !important;">Miami</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">2034-02-20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right; color: red !important;">123456793</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Danny</td>
+<td style="text-align: left; color: red !important;">Maya</td>
+<td style="text-align: left; color: red !important;">Coral Gables</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">2034-03-10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right; color: red !important;">123456794</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Dan</td>
+<td style="text-align: left; color: red !important;">Feaster</td>
+<td style="text-align: left; color: red !important;">Dallas</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">2034-04-05</td>
+</tr>
+<tr class="even">
+<td style="text-align: right; color: red !important;">123456795</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Sean</td>
+<td style="text-align: left; color: red !important;">Luo</td>
+<td style="text-align: left; color: red !important;">New York</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">2034-05-12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right; color: red !important;">123456796</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: left;">Gabriel</td>
+<td style="text-align: left; color: red !important;">Odom</td>
+<td style="text-align: left; color: red !important;">Miami</td>
+<td style="text-align: left;">other</td>
+<td style="text-align: left;">2034-06-18</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>So, before sharing the report you would want to edit it to show this:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="an">Table:</span><span class="co"> `example_data` looks like this</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>variable       <span class="pp">|</span>type      <span class="pp">|</span>levels                                    <span class="pp">|</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|:--------------|:---------|:-----------------------------------------|</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>mrn            <span class="pp">|</span>numeric   <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>sex            <span class="pp">|</span>factor    <span class="pp">|</span>Female, Male                              <span class="pp">|</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>first_name     <span class="pp">|</span>character <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>last_name      <span class="pp">|</span>factor    <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>city           <span class="pp">|</span>factor    <span class="pp">|</span>                                          <span class="pp">|</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>package_author <span class="pp">|</span>factor    <span class="pp">|</span>none, other, this                         <span class="pp">|</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>visit_date     <span class="pp">|</span>Date      <span class="pp">|</span>                                          <span class="pp">|</span></span></code></pre></div>
+<h2 id="what-is-the-example-data">What is the example data?</h2>
+<p>If you are curious, the <code>test_data</code> used for the first report above contains all the types of data you are likely to see. Notice there are columns that were designed to have no missing data (like <code>numeric_col</code>) and columns that contain missing values (like <code>numeric_col_miss</code>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-striped table-hover caption-top" data-quarto-postprocess="true" style="margin-left: auto; margin-right: auto;">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">char_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">numeric_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">numeric_col_miss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">integer_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">integer_col_miss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">logical_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">logical_col_miss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">factor_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">factor_col_miss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ordered_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">ordered_col_miss</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">date_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">datetime_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">time_col</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">time_col_miss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">apple</td>
+<td style="text-align: left;">1.5</td>
+<td style="text-align: left;">1.5</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">2034-01-01</td>
+<td style="text-align: left;">2034-01-01 09:30:00</td>
+<td style="text-align: left;">09:30:00</td>
+<td style="text-align: left;">09:30:00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">banana</td>
+<td style="text-align: left;">2.7</td>
+<td style="text-align: left;">2.7</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">FALSE</td>
+<td style="text-align: left;">FALSE</td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;">2034-06-15</td>
+<td style="text-align: left;">2034-06-15 14:45:30</td>
+<td style="text-align: left;">14:45:30</td>
+<td style="text-align: left;">14:45:30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cherry</td>
+<td style="text-align: left;">3.14</td>
+<td style="text-align: left;">3.14</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">high</td>
+<td style="text-align: left;">high</td>
+<td style="text-align: left;">large</td>
+<td style="text-align: left;">large</td>
+<td style="text-align: left;">2034-12-31</td>
+<td style="text-align: left;">2034-12-31 23:59:59</td>
+<td style="text-align: left;">23:59:59</td>
+<td style="text-align: left;">23:59:59</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">damson</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+<td style="text-align: left;">FALSE</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+<td style="text-align: left;">2033-03-20</td>
+<td style="text-align: left;">2033-03-20 08:15:22</td>
+<td style="text-align: left;">08:15:22</td>
+<td style="text-align: left;"><span style="color: red;">NA</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">elderberry</td>
+<td style="text-align: left;">5.9</td>
+<td style="text-align: left;">5.9</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">TRUE</td>
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">2035-08-10</td>
+<td style="text-align: left;">2035-08-10 16:20:45</td>
+<td style="text-align: left;">16:20:45</td>
+<td style="text-align: left;">16:20:45</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+
+
+
+
+</body></html>
